@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs};
+use std::{cmp::Reverse, fs};
 
 fn parse_jump(char: char) -> u32 {
     match char {
@@ -17,38 +17,25 @@ fn distance(from: u32, to: u32) -> u32 {
 }
 
 fn main() {
-    let mut program: Vec<char> = fs::read_to_string("input.txt")
+    let mut program: Vec<u32> = fs::read_to_string("input.txt")
         .expect("Unable to read the file!")
         .chars()
+        .map(parse_jump)
         .collect();
 
     println!("Part 1: {}", run_program(&program));
 
-    maximise_program(&mut program);
+    program.sort_unstable_by_key(|mv| Reverse(distance(0, *mv)));
 
     println!("Part 2: {}", run_program(&program))
 }
 
-fn run_program(program: &[char]) -> u32 {
+fn run_program(program: &[u32]) -> u32 {
     program
         .iter()
         .fold((0, 0), |(distance_jumped, current_position), jump| {
-            let to = parse_jump(*jump);
-            (
-                distance_jumped + distance(current_position, to),
-                to,
-            )
+            let to = *jump;
+            (distance_jumped + distance(current_position, to), to)
         })
         .0
-}
-
-fn maximise_program(chars: &mut [char]) {
-    let priority = ['r', 'v', 'b', 'g', 'y', 'o'];
-    let ranks: HashMap<char, usize> = priority
-        .iter()
-        .enumerate()
-        .map(|(rank, &ch)| (ch, rank))
-        .collect();
-
-    chars.sort_by_cached_key(|&ch| ranks.get(&ch).copied().expect("Invalid char!"));
 }
